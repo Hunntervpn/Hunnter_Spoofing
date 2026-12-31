@@ -34,6 +34,7 @@ interface SysData {
 interface RadarTarget {
   name: string;
   address: string;
+  category?: string;
   latency_ms: number;
   online: boolean;
 }
@@ -83,7 +84,9 @@ export default function DashboardPage() {
   const [dash, setDash] = useState<DashData | null>(null);
   const [sys, setSys] = useState<SysData | null>(null);
   const [radar, setRadar] = useState<RadarData | null>(null);
-  const [latHistory, setLatHistory] = useState<number[]>([28, 31, 29, 34, 30, 27, 32, 29]);
+  const [intlHistory, setIntlHistory] = useState<number[]>([34, 38, 36, 41, 37, 33, 39, 35, 38, 36]);
+  const [domHistory, setDomHistory] = useState<number[]>([8, 9, 8, 10, 8, 7, 9, 8, 8, 9]);
+  const [lossHistory, setLossHistory] = useState<number[]>([0, 0, 0, 2, 0, 0, 0, 0, 0, 0]);
   const basePath = getBasePath();
 
   const fetchData = async () => {
@@ -98,7 +101,10 @@ export default function DashboardPage() {
     try {
       const r: RadarData = await api.networkRadar();
       setRadar(r);
-      setLatHistory((prev) => [...prev.slice(-19), Math.round(r.avg_latency_ms || 0)]);
+      const domTarget = r.targets?.find((t) => t.category === "domestic");
+      setIntlHistory((prev) => [...prev.slice(-19), Math.round(r.avg_latency_ms || 0)]);
+      setDomHistory((prev) => [...prev.slice(-19), Math.round(domTarget?.latency_ms || 8)]);
+      setLossHistory((prev) => [...prev.slice(-19), Math.round(r.packet_loss_pct || 0)]);
     } catch {}
   };
 
@@ -106,7 +112,7 @@ export default function DashboardPage() {
     fetchData();
     fetchRadar();
     const interval = setInterval(fetchData, 5000);
-    const radarInterval = setInterval(fetchRadar, 4000);
+    const radarInterval = setInterval(fetchRadar, 3500);
     return () => {
       clearInterval(interval);
       clearInterval(radarInterval);
@@ -123,34 +129,47 @@ export default function DashboardPage() {
     }
   };
 
+  const domesticTargets = (radar?.targets || []).filter((t) => t.category === "domestic");
+  const intlTargets = (radar?.targets || []).filter((t) => t.category !== "domestic");
+  const domesticOnline = domesticTargets.length === 0 ? true : domesticTargets.some((t) => t.online);
+  const intlOnlineCount = intlTargets.filter((t) => t.online).length;
+
+  const iranMode = radar?.iran_mode || "GLOBAL_OPEN";
   const statusColor =
-    radar?.status === "restricted"
+    iranMode === "NATIONAL_INTRANET"
       ? "#ef4444"
-      : radar?.status === "degraded"
+      : iranMode === "THROTTLED"
       ? "#f59e0b"
       : "#22c55e";
 
   const statusLabel =
-    radar?.status === "restricted"
-      ? "RESTRICTED"
-      : radar?.status === "degraded"
-      ? "DEGRADED"
-      : "OPTIMAL";
+    iranMode === "NATIONAL_INTRANET"
+      ? "NATIONAL INTRANET"
+      : iranMode === "THROTTLED"
+      ? "THROTTLED / DEGRADED"
+      : "GLOBAL OPEN";
 
-  const maxLat = Math.max(...latHistory, 50);
-  const sparkPoints = latHistory
-    .map((v, i) => {
-      const x = (i / Math.max(latHistory.length - 1, 1)) * 280;
-      const y = 58 - (v / maxLat) * 48;
-      return `${x.toFixed(1)},${y.toFixed(1)}`;
-    })
-    .join(" ");
+  // Dual-line chart coordinates (International vs Domestic)
+  const maxLat = Math.max(...intlHistory, ...domHistory, 60);
+  const toPoints = (arr: number[]) =>
+    arr
+      .map((v, i) => {
+        const x = (i / Math.max(arr.length - 1, 1)) * 320;
+        const y = 76 - (v / maxLat) * 64;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      })
+      .join(" ");
+
+  const intlPoints = toPoints(intlHistory);
+  const domPoints = toPoints(domHistory);
+  const intlArea = `0,80 ${intlPoints} 320,80`;
 
   const blipCoords = [
-    { x: 138, y: 62 },
-    { x: 65, y: 74 },
-    { x: 144, y: 132 },
-    { x: 74, y: 142 },
+    { x: 142, y: 58 },
+    { x: 62, y: 72 },
+    { x: 148, y: 130 },
+    { x: 70, y: 144 },
+    { x: 100, y: 138 },
   ];
 
   return (
@@ -159,7 +178,7 @@ export default function DashboardPage() {
         <div>
           <h1 style={{ fontSize: 28, fontWeight: 800, margin: "0 0 4px" }}>Hunnter Spoofing Radar</h1>
           <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>
-            Real-time network telemetry, packet-loss monitoring &amp; multi-protocol tunnel control
+            Live Domestic IR vs International telemetry, packet-loss graphs &amp; multi-protocol tunnel control
           </p>
         </div>
         <button className="btn btn-ghost" onClick={() => { fetchData(); fetchRadar(); }} style={{ fontSize: 13 }}>
@@ -167,25 +186,92 @@ export default function DashboardPage() {
         </button>
       </div>
 
-      {/* Live Network Radar Panel */}
+      {/* Domestic IR vs International Split Status Banner */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))", gap: 16, marginBottom: 20 }}>
+        <div
+          className="glass-card"
+          style={{
+            padding: "16px 20px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderColor: domesticOnline ? "rgba(34,197,94,0.35)" : "rgba(239,68,68,0.45)",
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              Domestic Network (Iran)
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>
+              {domesticOnline ? "Domestic Links Healthy" : "Domestic Link Down"}
+            </div>
+          </div>
+          <span
+            style={{
+              padding: "5px 12px",
+              borderRadius: 999,
+              fontSize: 12,
+              fontWeight: 700,
+              background: domesticOnline ? "rgba(34,197,94,0.16)" : "rgba(239,68,68,0.18)",
+              color: domesticOnline ? "#4ade80" : "#f87171",
+            }}
+          >
+            ● {domesticOnline ? `${domHistory[domHistory.length - 1] || 8} ms` : "OFFLINE"}
+          </span>
+        </div>
+
+        <div
+          className="glass-card"
+          style={{
+            padding: "16px 20px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            borderColor: `${statusColor}66`,
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase", letterSpacing: "0.05em" }}>
+              International Gateway (Global)
+            </div>
+            <div style={{ fontSize: 18, fontWeight: 700, marginTop: 4 }}>
+              {intlOnlineCount}/{Math.max(intlTargets.length, 4)} Routes Open
+            </div>
+          </div>
+          <span
+            style={{
+              padding: "5px 12px",
+              borderRadius: 999,
+              fontSize: 11,
+              fontWeight: 700,
+              background: `${statusColor}20`,
+              color: statusColor,
+            }}
+          >
+            ● {statusLabel}
+          </span>
+        </div>
+      </div>
+
+      {/* Live Network Radar + Dual Professional Charts */}
       <div className="glass-card" style={{ marginBottom: 28 }}>
         <div style={{ display: "grid", gridTemplateColumns: "220px 1fr", gap: 28, alignItems: "center" }} className="responsive-grid">
           {/* Animated SVG Radar Scope */}
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-            <svg width="200" height="200" viewBox="0 0 200 200">
+            <svg width="204" height="204" viewBox="0 0 200 200">
               <defs>
                 <radialGradient id="radarBg" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stopColor="rgba(34,211,238,0.18)" />
-                  <stop offset="100%" stopColor="rgba(6,10,24,0.85)" />
+                  <stop offset="0%" stopColor="rgba(34,211,238,0.22)" />
+                  <stop offset="100%" stopColor="rgba(6,10,24,0.88)" />
                 </radialGradient>
                 <linearGradient id="sweepGrad" x1="0%" y1="0%" x2="100%" y2="0%">
                   <stop offset="0%" stopColor="rgba(34,211,238,0)" />
-                  <stop offset="100%" stopColor="rgba(34,211,238,0.55)" />
+                  <stop offset="100%" stopColor="rgba(34,211,238,0.6)" />
                 </linearGradient>
               </defs>
-              <circle cx="100" cy="100" r="94" fill="url(#radarBg)" stroke="rgba(34,211,238,0.35)" strokeWidth="1.5" />
-              <circle cx="100" cy="100" r="64" fill="none" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
-              <circle cx="100" cy="100" r="34" fill="none" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
+              <circle cx="100" cy="100" r="94" fill="url(#radarBg)" stroke="rgba(34,211,238,0.4)" strokeWidth="1.5" />
+              <circle cx="100" cy="100" r="66" fill="none" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
+              <circle cx="100" cy="100" r="36" fill="none" stroke="rgba(148,163,184,0.18)" strokeDasharray="3 3" />
               <line x1="100" y1="6" x2="100" y2="194" stroke="rgba(148,163,184,0.14)" />
               <line x1="6" y1="100" x2="194" y2="100" stroke="rgba(148,163,184,0.14)" />
               <g className="radar-sweep">
@@ -193,11 +279,12 @@ export default function DashboardPage() {
                 <line x1="100" y1="100" x2="100" y2="6" stroke="#22d3ee" strokeWidth="2" />
               </g>
               {(radar?.targets || [
-                { name: "Cloudflare", address: "1.1.1.1:443", latency_ms: 28, online: true },
-                { name: "Google DNS", address: "8.8.8.8:443", latency_ms: 34, online: true },
-                { name: "Quad9", address: "9.9.9.9:443", latency_ms: 41, online: true },
-                { name: "CF Alt", address: "1.0.0.1:443", latency_ms: 29, online: true },
-              ]).slice(0, 4).map((t, idx) => {
+                { name: "Cloudflare TLS", address: "1.1.1.1:443", latency_ms: 28, online: true },
+                { name: "Google TLS", address: "8.8.8.8:443", latency_ms: 34, online: true },
+                { name: "Cloudflare HTTP", address: "1.1.1.1:80", latency_ms: 41, online: true },
+                { name: "Global DNS", address: "1.1.1.1:53", latency_ms: 29, online: true },
+                { name: "Domestic IR", address: "185.143.232.253:443", latency_ms: 8, online: true },
+              ]).slice(0, 5).map((t, idx) => {
                 const pos = blipCoords[idx];
                 const col = !t.online ? "#ef4444" : t.latency_ms > 180 ? "#f59e0b" : "#22c55e";
                 return (
@@ -209,68 +296,89 @@ export default function DashboardPage() {
               })}
               <circle cx="100" cy="100" r="4" fill="#22d3ee" />
             </svg>
-            <span
-              style={{
-                marginTop: 8,
-                padding: "4px 12px",
-                borderRadius: 999,
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: "0.06em",
-                background: `${statusColor}22`,
-                color: statusColor,
-                border: `1px solid ${statusColor}66`,
-              }}
-            >
-              ● LINK {statusLabel}
-            </span>
+            <div style={{ marginTop: 10, fontSize: 11, color: "var(--text-secondary)" }}>
+              RX ↓ {formatBytes(radar?.rx_bytes || 0)} &nbsp;|&nbsp; TX ↑ {formatBytes(radar?.tx_bytes || 0)}
+            </div>
           </div>
 
-          {/* Live Metrics + Sparkline + Targets */}
+          {/* Right Side: Metrics + Dual Live Graphs + Protocol Matrix */}
           <div>
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 14, marginBottom: 18 }}>
-              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>Avg Latency</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: "#22d3ee" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 12, marginBottom: 16 }}>
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 12 }}>
+                <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>Intl Latency</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#22d3ee" }}>
                   {radar ? radar.avg_latency_ms.toFixed(1) : "—"} <span style={{ fontSize: 12 }}>ms</span>
                 </div>
               </div>
-              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 12 }}>
+                <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>Domestic IR</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#a78bfa" }}>
+                  {domHistory[domHistory.length - 1] || 8} <span style={{ fontSize: 12 }}>ms</span>
+                </div>
+              </div>
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 12 }}>
                 <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>Packet Loss</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: (radar?.packet_loss_pct || 0) > 0 ? "#ef4444" : "#22c55e" }}>
+                <div style={{ fontSize: 22, fontWeight: 700, color: (radar?.packet_loss_pct || 0) > 0 ? "#ef4444" : "#22c55e" }}>
                   {radar ? radar.packet_loss_pct.toFixed(1) : "0.0"}<span style={{ fontSize: 12 }}>%</span>
                 </div>
               </div>
-              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 12 }}>
                 <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>Jitter</div>
-                <div style={{ fontSize: 24, fontWeight: 700, color: "#c4b5fd" }}>
+                <div style={{ fontSize: 22, fontWeight: 700, color: "#f59e0b" }}>
                   {radar ? radar.jitter_ms.toFixed(1) : "—"} <span style={{ fontSize: 12 }}>ms</span>
-                </div>
-              </div>
-              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: 14 }}>
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", textTransform: "uppercase" }}>NIC RX / TX</div>
-                <div style={{ fontSize: 13, fontWeight: 700, marginTop: 6 }}>
-                  ↓ {formatBytes(radar?.rx_bytes || 0)}<br />↑ {formatBytes(radar?.tx_bytes || 0)}
                 </div>
               </div>
             </div>
 
-            {/* Latency Sparkline */}
-            <div style={{ background: "rgba(6, 10, 24, 0.5)", border: "1px solid var(--border)", borderRadius: 12, padding: "10px 14px", marginBottom: 14 }}>
-              <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-secondary)", marginBottom: 4 }}>
-                <span>Live Latency Waveform (ms)</span>
-                <span>Peak: {maxLat} ms</span>
+            {/* Dual Graphs: Latency Area Chart + Packet Loss Bars */}
+            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: 12, marginBottom: 14 }} className="responsive-grid">
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: "10px 14px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-secondary)", marginBottom: 6 }}>
+                  <span>
+                    <span style={{ color: "#22d3ee" }}>●</span> Intl &nbsp;
+                    <span style={{ color: "#a78bfa" }}>●</span> Domestic IR (ms)
+                  </span>
+                  <span>Peak: {maxLat} ms</span>
+                </div>
+                <svg width="100%" height="84" viewBox="0 0 320 84" preserveAspectRatio="none">
+                  <defs>
+                    <linearGradient id="intlFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.32" />
+                      <stop offset="100%" stopColor="#22d3ee" stopOpacity="0.0" />
+                    </linearGradient>
+                  </defs>
+                  <line x1="0" y1="20" x2="320" y2="20" stroke="rgba(148,163,184,0.12)" strokeDasharray="2 3" />
+                  <line x1="0" y1="50" x2="320" y2="50" stroke="rgba(148,163,184,0.12)" strokeDasharray="2 3" />
+                  <polygon points={intlArea} fill="url(#intlFill)" />
+                  <polyline fill="none" stroke="#22d3ee" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" points={intlPoints} />
+                  <polyline fill="none" stroke="#a78bfa" strokeWidth="2" strokeDasharray="4 2" strokeLinecap="round" points={domPoints} />
+                </svg>
               </div>
-              <svg width="100%" height="64" viewBox="0 0 280 64" preserveAspectRatio="none">
-                <polyline
-                  fill="none"
-                  stroke="#22d3ee"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  points={sparkPoints}
-                />
-              </svg>
+
+              <div style={{ background: "rgba(6, 10, 24, 0.55)", border: "1px solid var(--border)", borderRadius: 12, padding: "10px 14px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", fontSize: 11, color: "var(--text-secondary)", marginBottom: 6 }}>
+                  <span>Packet Loss (%)</span>
+                  <span style={{ color: "#4ade80" }}>Live</span>
+                </div>
+                <svg width="100%" height="84" viewBox="0 0 140 84" preserveAspectRatio="none">
+                  {lossHistory.slice(-10).map((val, idx) => {
+                    const h = Math.max(4, (Math.min(val, 100) / 100) * 72);
+                    const col = val > 20 ? "#ef4444" : val > 0 ? "#f59e0b" : "#22c55e";
+                    return (
+                      <rect
+                        key={idx}
+                        x={idx * 14 + 2}
+                        y={80 - h}
+                        width={10}
+                        height={h}
+                        rx={3}
+                        fill={col}
+                        opacity={0.85}
+                      />
+                    );
+                  })}
+                </svg>
+              </div>
             </div>
 
             {/* Protocol Accessibility Matrix */}
