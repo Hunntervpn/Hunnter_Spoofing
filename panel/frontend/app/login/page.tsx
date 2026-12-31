@@ -322,7 +322,7 @@ export default function LoginPage() {
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               <a
-                href="https://t.me/Hunntervpn"
+                href="https://t.me/Hunnter_vpn"
                 target="_blank"
                 rel="noopener noreferrer"
                 style={{
