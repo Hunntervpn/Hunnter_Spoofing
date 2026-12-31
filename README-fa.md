@@ -15,9 +15,9 @@
 | **تست یک‌کلیک دوطرفه** | اسکریپت `scripts/check-spoof.sh` برای تست هم‌زمان هر ۸ پروتکل در هر دو جهت **ایران ⇄ خارج** |
 | **منوی مدرن و نصب تک‌خطی** | نصب سریع با `install.sh` و اجرای منوی کامل با دستور `sudo hunnter-spoof` (ساخت سرویس systemd، حالت اسپوف، حالت جایگزین بدون اسپوف، لاگ زنده) |
 
-## نصب تک‌خطی (لینوکس)
+## نصب تک‌خطی (لینوکس — بدون نیاز به توکن)
 ```bash
-GH_TOKEN="YOUR_TOKEN" bash <(curl -LsH "Authorization: token YOUR_TOKEN" https://raw.githubusercontent.com/Hunntervpn/Hunnter_Spoofing/main/install.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/Hunntervpn/Hunnter_Spoofing/main/install.sh)
 ```
 پس از نصب، منوی مدیریتی را در هر زمان با دستور زیر اجرا کنید:
 ```bash

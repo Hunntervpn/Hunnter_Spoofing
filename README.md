@@ -11,9 +11,9 @@
 - **Zero-Alloc Rust Fast Path:** Stack-allocated fast paths for `icmp`, `icmpv6`, `udp`, and `proto` senders, randomized `IP ID`, RFC 768 UDP checksum + IP fragmentation, 8 MB socket buffers, and CIDR range loading in `--spoof-ip-file`.
 - **One-Click Bidirectional Tester & Interactive Menu:** `install.sh`, `hunnter-spoof` (`scripts/menu.sh`), and `scripts/check-spoof.sh` for 8-protocol testing and systemd service management.
 
-## One-Line Linux Install
+## One-Line Linux Install (No Token Required)
 ```bash
-GH_TOKEN="YOUR_TOKEN" bash <(curl -LsH "Authorization: token YOUR_TOKEN" https://raw.githubusercontent.com/Hunntervpn/Hunnter_Spoofing/main/install.sh)
+bash <(curl -Ls https://raw.githubusercontent.com/Hunntervpn/Hunnter_Spoofing/main/install.sh)
 ```
 Then launch the interactive control menu anytime:
 ```bash
