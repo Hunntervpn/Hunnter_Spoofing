@@ -1,7 +1,26 @@
-# Spoof Tunnel
+# Hunnter Spoofing v3.2.0
 [Persian-فارسی](README-fa.md)
 
-Spoof Tunnel is a Layer 3/Layer 4 tunneling proxy designed to bypass Deep Packet Inspection (DPI) and strict stateful firewalls through **mutual bidirectional IP spoofing**.
+**Hunnter Spoofing** is a high-performance Layer 3/Layer 4 raw-socket tunnel powered by Rust, Go, and XDP/eBPF — supporting both **Mutual Bidirectional IP Spoofing** and **Direct Non-Spoof Fallback** modes for resilient server-to-server links.
+
+## What's New in v3.2.0
+
+- **New IP-Layer Protocols:** `gre` (47), `ipip` (4, minimal overhead), `esp` (50, IPsec mimic), `sctp` (132), and arbitrary `raw:<1..255>` alongside `tcp`, `udp`, `icmp`, and `icmpv6`.
+- **Obfuscation & Random Padding:** Lightweight per-packet nonce XOR stream (`--obfs-key`) and random payload padding (`--pad-min` / `--pad-max`) to break static packet-size signatures.
+- **Packet-Loss Resilience:** Configurable packet duplication (`--dup 1..3`) with automatic receiver-side deduplication and configurable `--mtu`.
+- **Zero-Alloc Rust Fast Path:** Stack-allocated fast paths for `icmp`, `icmpv6`, `udp`, and `proto` senders, randomized `IP ID`, RFC 768 UDP checksum + IP fragmentation, 8 MB socket buffers, and CIDR range loading in `--spoof-ip-file`.
+- **One-Click Bidirectional Tester & Interactive Menu:** `install.sh`, `hunnter-spoof` (`scripts/menu.sh`), and `scripts/check-spoof.sh` for 8-protocol testing and systemd service management.
+
+## One-Line Linux Install
+```bash
+GH_TOKEN="YOUR_TOKEN" bash <(curl -LsH "Authorization: token YOUR_TOKEN" https://raw.githubusercontent.com/Hunntervpn/Hunnter_Spoofing/main/install.sh)
+```
+Then launch the interactive control menu anytime:
+```bash
+sudo hunnter-spoof
+```
+
+---
 
 Unlike traditional tunneling protocols that establish a stateful connection between a fixed client IP and a fixed server IP, Spoof Tunnel completely decouples the logical session from the physical network addresses by forging the `Source IP` field in the IP header at both endpoints.
 
