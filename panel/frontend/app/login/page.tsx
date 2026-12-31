@@ -15,9 +15,8 @@ export default function LoginPage() {
     try {
       const data = await api.login(username, password);
       setToken(data.token);
-      // Redirect to dashboard under the web path
-      const parts = window.location.pathname.split('/').filter(Boolean);
-      const base = (parts.length > 0 && parts[0] !== 'login') ? '/' + parts[0] : '';
+      const parts = window.location.pathname.split("/").filter(Boolean);
+      const base = parts.length > 0 && parts[0] !== "login" ? "/" + parts[0] : "";
       window.location.href = base + "/dashboard";
     } catch (err: any) {
       setError(err.message || "Login failed");
@@ -27,49 +26,95 @@ export default function LoginPage() {
   };
 
   return (
-    <div style={{
-      minHeight: "100vh",
-      display: "flex",
-      alignItems: "center",
-      justifyContent: "center",
-      background: "radial-gradient(ellipse at top, #1a1a2e 0%, #0a0a0f 70%)",
-    }}>
-      <div style={{
-        background: "rgba(22, 22, 31, 0.9)",
-        backdropFilter: "blur(20px)",
-        border: "1px solid var(--border)",
-        borderRadius: "20px",
-        padding: "48px",
-        width: "420px",
-        boxShadow: "0 25px 50px -12px rgba(0,0,0,0.5)",
-      }}>
-        {/* Logo */}
-        <div style={{ textAlign: "center", marginBottom: "32px" }}>
-          <div style={{
-            width: 56, height: 56, borderRadius: 16,
-            background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            fontSize: 24, fontWeight: 700, color: "white", marginBottom: 16,
-          }}>
-            SP
+    <div
+      style={{
+        minHeight: "100vh",
+        display: "flex",
+        alignItems: "center",
+        justifyContent: "center",
+        padding: "20px",
+        position: "relative",
+      }}
+    >
+      <div
+        className="glass-card"
+        style={{
+          width: "100%",
+          maxWidth: "430px",
+          padding: "44px 40px",
+          borderRadius: "24px",
+          border: "1px solid rgba(129, 140, 248, 0.28)",
+          boxShadow:
+            "0 30px 70px -15px rgba(0, 0, 0, 0.72), 0 0 40px rgba(99, 102, 241, 0.16), inset 0 1px 0 rgba(255,255,255,0.12)",
+        }}
+      >
+        {/* Brand Emblem */}
+        <div style={{ textAlign: "center", marginBottom: "30px" }}>
+          <div
+            style={{
+              width: 64,
+              height: 64,
+              borderRadius: 18,
+              background: "linear-gradient(135deg, #22d3ee 0%, #6366f1 52%, #8b5cf6 100%)",
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 24,
+              fontWeight: 800,
+              letterSpacing: "0.04em",
+              color: "white",
+              marginBottom: 16,
+              boxShadow: "0 10px 28px rgba(99, 102, 241, 0.45)",
+            }}
+          >
+            HS
           </div>
-          <h1 style={{ fontSize: 24, fontWeight: 700, marginBottom: 4 }}>Spoof Panel</h1>
-          <p style={{ color: "var(--text-secondary)", fontSize: 14 }}>Sign in to your account</p>
+          <h1
+            style={{
+              fontSize: 26,
+              fontWeight: 800,
+              margin: "0 0 6px",
+              background: "linear-gradient(90deg, #ffffff 0%, #a5f3fc 55%, #c4b5fd 100%)",
+              WebkitBackgroundClip: "text",
+              WebkitTextFillColor: "transparent",
+            }}
+          >
+            Hunnter Spoofing
+          </h1>
+          <p style={{ color: "var(--text-secondary)", fontSize: 13, margin: 0 }}>
+            Next-Gen L3/L4 Spoofing &amp; Network Radar Engine v3.2.0
+          </p>
         </div>
 
         {error && (
-          <div style={{
-            background: "#ef444420", border: "1px solid #ef4444",
-            borderRadius: 8, padding: "10px 14px", marginBottom: 20,
-            color: "#ef4444", fontSize: 13,
-          }}>
+          <div
+            style={{
+              background: "rgba(239, 68, 68, 0.16)",
+              border: "1px solid rgba(239, 68, 68, 0.55)",
+              borderRadius: 10,
+              padding: "10px 14px",
+              marginBottom: 20,
+              color: "#fca5a5",
+              fontSize: 13,
+            }}
+          >
             {error}
           </div>
         )}
 
         <form onSubmit={handleLogin}>
-          <div style={{ marginBottom: 20 }}>
-            <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>
+          <div style={{ marginBottom: 18 }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                color: "var(--text-secondary)",
+                marginBottom: 7,
+              }}
+            >
               Username
             </label>
             <input
@@ -80,11 +125,26 @@ export default function LoginPage() {
               placeholder="Enter username"
               autoFocus
               required
+              style={{
+                background: "rgba(7, 11, 24, 0.72)",
+                borderRadius: 10,
+                padding: "12px 14px",
+              }}
             />
           </div>
 
-          <div style={{ marginBottom: 28 }}>
-            <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>
+          <div style={{ marginBottom: 26 }}>
+            <label
+              style={{
+                display: "block",
+                fontSize: 12,
+                fontWeight: 600,
+                letterSpacing: "0.04em",
+                textTransform: "uppercase",
+                color: "var(--text-secondary)",
+                marginBottom: 7,
+              }}
+            >
               Password
             </label>
             <input
@@ -94,6 +154,11 @@ export default function LoginPage() {
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Enter password"
               required
+              style={{
+                background: "rgba(7, 11, 24, 0.72)",
+                borderRadius: 10,
+                padding: "12px 14px",
+              }}
             />
           </div>
 
@@ -101,9 +166,18 @@ export default function LoginPage() {
             className="btn btn-primary"
             type="submit"
             disabled={loading}
-            style={{ width: "100%", justifyContent: "center", padding: "12px", fontSize: 15 }}
+            style={{
+              width: "100%",
+              justifyContent: "center",
+              padding: "13px",
+              fontSize: 15,
+              fontWeight: 600,
+              borderRadius: 12,
+              background: "linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #8b5cf6 100%)",
+              boxShadow: "0 8px 24px rgba(99, 102, 241, 0.38)",
+            }}
           >
-            {loading ? "Signing in..." : "Sign In"}
+            {loading ? "Authenticating..." : "Sign In to Hunnter Spoofing"}
           </button>
         </form>
       </div>

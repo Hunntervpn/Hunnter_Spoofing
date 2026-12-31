@@ -53,6 +53,7 @@ export const api = {
   // Dashboard
   dashboard: () => request('/dashboard'),
   system: () => request('/system'),
+  networkRadar: () => request('/network/radar'),
 
   // Tunnel Instances
   listInstances: () => request('/instances'),

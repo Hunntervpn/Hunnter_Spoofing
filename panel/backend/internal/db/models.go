@@ -41,7 +41,15 @@ type TunnelInstance struct {
 	SpoofIP     string `json:"spoof_ip"`
 	SpoofPort   int    `gorm:"default:443" json:"spoof_port"`
 	PeerSpoofIP string `json:"peer_spoof_ip"`
-	SpoofIPList string `gorm:"type:text" json:"spoof_ip_list"` // inline IPs, newline-separated
+	SpoofIPList string `gorm:"type:text" json:"spoof_ip_list"` // inline IPs or CIDRs, newline-separated
+
+	// Advanced v3.2.0 options
+	XDPInterface string `json:"xdp_interface"`
+	MTU          int    `gorm:"default:1400" json:"mtu"`
+	DupPackets   int    `gorm:"default:1" json:"dup_packets"`
+	ObfuscateKey string `json:"obfuscate_key"`
+	PadMin       int    `gorm:"default:0" json:"pad_min"`
+	PadMax       int    `gorm:"default:0" json:"pad_max"`
 
 	CreatedAt time.Time `json:"created_at"`
 	UpdatedAt time.Time `json:"updated_at"`

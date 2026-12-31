@@ -7,8 +7,12 @@ import { getBasePath } from "@/lib/basepath";
 const TRANSPORT_OPTIONS = [
   { value: "tcp", label: "TCP (SYN)" },
   { value: "udp", label: "UDP" },
-  { value: "icmp", label: "ICMP" },
-  { value: "icmpv6", label: "ICMPv6" },
+  { value: "icmp", label: "ICMP (Echo)" },
+  { value: "icmpv6", label: "ICMPv6 (Proto 58 over IPv4)" },
+  { value: "gre", label: "GRE (Proto 47)" },
+  { value: "ipip", label: "IPIP (Proto 4 — Fastest)" },
+  { value: "esp", label: "ESP (Proto 50 — IPsec Mimic)" },
+  { value: "sctp", label: "SCTP (Proto 132)" },
 ];
 
 function EditContent() {
@@ -331,6 +335,37 @@ function EditContent() {
                 <div>
                   <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>Peer Spoof IP (expected source)</label>
                   <input className="input" value={config.peer_spoof_ip || ""} onChange={e => update("peer_spoof_ip", e.target.value)} placeholder="Optional" />
+                </div>
+              </div>
+            </div>
+
+            {/* v3.2.0 DPI Evasion & Performance */}
+            <div className="glass-card">
+              <h2 style={{ fontSize: 16, fontWeight: 600, marginBottom: 20, color: "var(--accent-cyan)" }}>v3.2.0 Evasion &amp; Resilience</h2>
+              <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+                <div>
+                  <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>Obfuscation Key (XOR + Nonce)</label>
+                  <input className="input" value={config.obfuscate_key || ""} onChange={e => update("obfuscate_key", e.target.value)} placeholder="Shared secret (same on both servers)" />
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>Pad Min (bytes)</label>
+                    <input className="input" type="number" min={0} max={255} value={config.pad_min || 0} onChange={e => update("pad_min", parseInt(e.target.value) || 0)} />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>Pad Max (bytes)</label>
+                    <input className="input" type="number" min={0} max={255} value={config.pad_max || 0} onChange={e => update("pad_max", parseInt(e.target.value) || 0)} />
+                  </div>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>MTU</label>
+                    <input className="input" type="number" min={576} max={1500} value={config.mtu || 1400} onChange={e => update("mtu", parseInt(e.target.value) || 1400)} />
+                  </div>
+                  <div>
+                    <label style={{ display: "block", fontSize: 13, color: "var(--text-secondary)", marginBottom: 6 }}>Packet Duplication (1–3)</label>
+                    <input className="input" type="number" min={1} max={3} value={config.dup_packets || 1} onChange={e => update("dup_packets", parseInt(e.target.value) || 1)} />
+                  </div>
                 </div>
               </div>
             </div>

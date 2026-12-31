@@ -3,20 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --bg-primary: #0a0a0f;
-  --bg-secondary: #12121a;
-  --bg-card: #16161f;
-  --bg-hover: #1e1e2a;
-  --border: #2a2a3a;
-  --text-primary: #e4e4ef;
-  --text-secondary: #8888a0;
+  --bg-primary: #060812;
+  --bg-secondary: rgba(11, 15, 29, 0.72);
+  --bg-card: rgba(14, 19, 36, 0.62);
+  --bg-hover: rgba(99, 102, 241, 0.14);
+  --border: rgba(148, 163, 184, 0.18);
+  --border-glow: rgba(99, 102, 241, 0.42);
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
   --accent: #6366f1;
+  --accent-cyan: #22d3ee;
   --accent-hover: #818cf8;
   --success: #22c55e;
   --danger: #ef4444;
   --warning: #f59e0b;
-  --sidebar-width: 240px;
-  --sidebar-collapsed: 64px;
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 68px;
 }
 
 * {
@@ -24,11 +26,92 @@
 }
 
 body {
-  background: var(--bg-primary);
+  background-color: var(--bg-primary);
   color: var(--text-primary);
   font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   margin: 0;
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
 }
+
+/* Luxury Live Datacenter Backdrop */
+body::before {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  z-index: -2;
+  background-image:
+    radial-gradient(circle at 20% 18%, rgba(34, 211, 238, 0.16), transparent 45%),
+    radial-gradient(circle at 82% 78%, rgba(139, 92, 246, 0.18), transparent 48%),
+    linear-gradient(180deg, rgba(5, 8, 18, 0.66) 0%, rgba(6, 9, 20, 0.82) 100%),
+    url('/bg-datacenter.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  animation: datacenterDrift 26s ease-in-out infinite alternate;
+  transform-origin: center;
+}
+
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(99, 102, 241, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
+  background-size: 48px 48px;
+  pointer-events: none;
+}
+
+@keyframes datacenterDrift {
+  0% { transform: scale(1.0) translate3d(0, 0, 0); filter: brightness(0.95) saturate(1.08); }
+  50% { transform: scale(1.045) translate3d(-8px, -6px, 0); filter: brightness(1.05) saturate(1.18); }
+  100% { transform: scale(1.02) translate3d(8px, 4px, 0); filter: brightness(0.98) saturate(1.1); }
+}
+
+@keyframes radarSweep {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+@keyframes radarPing {
+  0% { transform: scale(0.8); opacity: 0.9; }
+  70% { transform: scale(1.9); opacity: 0; }
+  100% { transform: scale(1.9); opacity: 0; }
+}
+
+.radar-sweep {
+  transform-origin: 100px 100px;
+  animation: radarSweep 3.8s linear infinite;
+}
+
+.radar-ping {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: radarPing 2.2s ease-out infinite;
+}
+
+@keyframes fiberFlow {
+  from { stroke-dashoffset: 1660; }
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes fiberFlowReverse {
+  from { stroke-dashoffset: 0; }
+  to { stroke-dashoffset: 1695; }
+}
+
+@keyframes fiberFlowVert {
+  from { stroke-dashoffset: 1180; }
+  to { stroke-dashoffset: 0; }
+}
+
+.fiber-pulse-1 { animation: fiberFlow 7.5s linear infinite; }
+.fiber-pulse-2 { animation: fiberFlowReverse 9s linear infinite; }
+.fiber-pulse-3 { animation: fiberFlowVert 6.5s linear infinite; }
+.fiber-pulse-4 { animation: fiberFlowVert 8.2s linear infinite reverse; }
 
 /* Custom scrollbar */
 ::-webkit-scrollbar { width: 6px; }
@@ -44,9 +127,12 @@ body {
 }
 
 .top-bar {
-  background: var(--bg-secondary);
-  border-bottom: 1px solid var(--border);
-  padding: 10px 24px;
+  background: rgba(9, 13, 26, 0.72);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+  padding: 12px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -100,8 +186,10 @@ body {
 /* ─── Sidebar ─── */
 .sidebar {
   width: var(--sidebar-width);
-  background: var(--bg-secondary);
-  border-right: 1px solid var(--border);
+  background: rgba(9, 13, 26, 0.65);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border-right: 1px solid rgba(148, 163, 184, 0.16);
   display: flex;
   flex-direction: column;
   transition: width 0.3s, transform 0.3s;
@@ -170,11 +258,17 @@ body {
 
 /* Glass card */
 .glass-card {
-  background: rgba(22, 22, 31, 0.8);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  border-radius: 12px;
+  background: linear-gradient(145deg, rgba(16, 23, 44, 0.68), rgba(10, 14, 28, 0.58));
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid rgba(148, 163, 184, 0.18);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
   padding: 24px;
+  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+}
+.glass-card:hover {
+  border-color: rgba(129, 140, 248, 0.35);
 }
 
 /* Status indicators */

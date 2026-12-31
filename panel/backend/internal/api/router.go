@@ -74,6 +74,7 @@ func (s *Server) setupRoutes() {
 			// Dashboard
 			protected.GET("/dashboard", s.handleDashboard)
 			protected.GET("/system", s.handleSystem)
+			protected.GET("/network/radar", s.handleNetworkRadar)
 
 			// Tunnel Instances CRUD
 			protected.GET("/instances", s.handleListInstances)

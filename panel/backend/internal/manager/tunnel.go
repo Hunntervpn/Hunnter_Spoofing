@@ -356,6 +356,12 @@ func (m *Manager) generateConfig(cfg db.TunnelInstance) (string, error) {
 		"spoof_ip":       cfg.SpoofIP,
 		"spoof_port":     cfg.SpoofPort,
 		"peer_spoof_ip":  cfg.PeerSpoofIP,
+		"xdp_interface":  cfg.XDPInterface,
+		"mtu":            cfg.MTU,
+		"dup_packets":    cfg.DupPackets,
+		"obfuscate_key":  cfg.ObfuscateKey,
+		"pad_min":        cfg.PadMin,
+		"pad_max":        cfg.PadMax,
 	}
 
 	// If inline spoof IPs exist, write them to a file and reference it

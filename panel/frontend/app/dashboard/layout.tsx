@@ -54,12 +54,13 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </span>
           </button>
           <div style={{
-            width: 32, height: 32, borderRadius: 8,
-            background: "linear-gradient(135deg, #6366f1, #8b5cf6)",
+            width: 34, height: 34, borderRadius: 10,
+            background: "linear-gradient(135deg, #22d3ee 0%, #6366f1 55%, #8b5cf6 100%)",
             display: "flex", alignItems: "center", justifyContent: "center",
-            fontSize: 12, fontWeight: 700, color: "white",
+            fontSize: 13, fontWeight: 800, color: "white",
+            boxShadow: "0 4px 14px rgba(99, 102, 241, 0.45)",
           }}>
-            SP
+            HS
           </div>
           <span className="brand-title">Hunnter Spoofing v3.2.0</span>
         </div>
