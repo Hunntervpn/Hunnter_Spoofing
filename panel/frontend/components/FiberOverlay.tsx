@@ -5,7 +5,7 @@ export function FiberOverlay() {
     <svg
       aria-hidden="true"
       viewBox="0 0 1440 900"
-      preserveAspectRatio="none"
+      preserveAspectRatio="xMidYMid slice"
       style={{
         position: "fixed",
         inset: 0,
@@ -13,61 +13,74 @@ export function FiberOverlay() {
         height: "100vh",
         zIndex: -1,
         pointerEvents: "none",
-        opacity: 0.72,
+        mixBlendMode: "screen",
+        opacity: 0.78,
       }}
     >
       <defs>
-        <filter id="neonGlow" x="-20%" y="-20%" width="140%" height="140%">
-          <feGaussianBlur stdDeviation="3.5" result="blur" />
+        <filter id="cableGlow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="4" result="blur" />
           <feMerge>
             <feMergeNode in="blur" />
             <feMergeNode in="SourceGraphic" />
           </feMerge>
         </filter>
-        <linearGradient id="cableCyan" x1="0%" y1="0%" x2="100%" y2="0%">
+        <linearGradient id="pulseCyan" x1="0%" y1="100%" x2="100%" y2="0%">
           <stop offset="0%" stopColor="#22d3ee" stopOpacity="0" />
-          <stop offset="50%" stopColor="#22d3ee" stopOpacity="0.95" />
+          <stop offset="50%" stopColor="#22d3ee" stopOpacity="1" />
+          <stop offset="100%" stopColor="#38bdf8" stopOpacity="0" />
+        </linearGradient>
+        <linearGradient id="pulseMagenta" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#c084fc" stopOpacity="0" />
+          <stop offset="50%" stopColor="#d946ef" stopOpacity="1" />
           <stop offset="100%" stopColor="#818cf8" stopOpacity="0" />
         </linearGradient>
-        <linearGradient id="cableViolet" x1="0%" y1="0%" x2="100%" y2="0%">
-          <stop offset="0%" stopColor="#8b5cf6" stopOpacity="0" />
-          <stop offset="50%" stopColor="#a78bfa" stopOpacity="0.9" />
+        <linearGradient id="pulseLime" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#a3e635" stopOpacity="0" />
+          <stop offset="50%" stopColor="#84cc16" stopOpacity="0.95" />
           <stop offset="100%" stopColor="#22d3ee" stopOpacity="0" />
         </linearGradient>
       </defs>
 
-      {/* Subtle base fiber cables */}
-      <g fill="none" stroke="rgba(148,163,184,0.10)" strokeWidth="1.2">
-        <path d="M -40 160 C 260 160, 420 260, 720 260 S 1180 140, 1480 140" />
-        <path d="M -40 740 C 300 740, 460 610, 760 610 S 1160 720, 1480 720" />
-        <path d="M 180 -20 C 180 280, 320 420, 320 920" />
-        <path d="M 1260 -20 C 1260 280, 1120 420, 1120 920" />
-      </g>
-
-      {/* Smooth neon light pulses traveling inside the cables */}
-      <g fill="none" strokeWidth="2.2" strokeLinecap="round" filter="url(#neonGlow)">
+      {/* Neon light pulses tracing directly along the datacenter floor & ceiling cable bundles */}
+      <g fill="none" strokeWidth="2.8" strokeLinecap="round" filter="url(#cableGlow)">
+        {/* Left floor bundle -> left server racks */}
         <path
-          d="M -40 160 C 260 160, 420 260, 720 260 S 1180 140, 1480 140"
-          stroke="url(#cableCyan)"
-          strokeDasharray="110 1550"
+          d="M 110 905 C 320 845, 530 780, 560 660 C 575 600, 510 530, 495 450"
+          stroke="url(#pulseMagenta)"
+          strokeDasharray="95 1400"
           className="fiber-pulse-1"
         />
         <path
-          d="M -40 740 C 300 740, 460 610, 760 610 S 1160 720, 1480 720"
-          stroke="url(#cableViolet)"
-          strokeDasharray="95 1600"
+          d="M 270 905 C 440 830, 595 760, 610 650 C 620 580, 540 500, 515 415"
+          stroke="url(#pulseLime)"
+          strokeDasharray="85 1350"
           className="fiber-pulse-2"
         />
+        {/* Right floor bundle -> right server racks */}
         <path
-          d="M 180 -20 C 180 280, 320 420, 320 920"
-          stroke="url(#cableCyan)"
-          strokeDasharray="80 1100"
+          d="M 1330 905 C 1120 845, 910 780, 880 660 C 865 600, 930 530, 945 450"
+          stroke="url(#pulseCyan)"
+          strokeDasharray="95 1400"
+          className="fiber-pulse-1"
+        />
+        <path
+          d="M 1170 905 C 1000 830, 845 760, 830 650 C 820 580, 900 500, 925 415"
+          stroke="url(#pulseMagenta)"
+          strokeDasharray="85 1350"
+          className="fiber-pulse-2"
+        />
+        {/* Top ceiling trays converging into hallway */}
+        <path
+          d="M 520 -10 L 685 285"
+          stroke="url(#pulseCyan)"
+          strokeDasharray="65 850"
           className="fiber-pulse-3"
         />
         <path
-          d="M 1260 -20 C 1260 280, 1120 420, 1120 920"
-          stroke="url(#cableViolet)"
-          strokeDasharray="80 1100"
+          d="M 920 -10 L 755 285"
+          stroke="url(#pulseLime)"
+          strokeDasharray="65 850"
           className="fiber-pulse-4"
         />
       </g>

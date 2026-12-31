@@ -5,6 +5,7 @@ import (
 	"net"
 	"net/http"
 	"os"
+	"runtime"
 	"strconv"
 	"strings"
 	"sync"
@@ -16,7 +17,7 @@ import (
 type radarTarget struct {
 	Name      string  `json:"name"`
 	Address   string  `json:"address"`
-	Category  string  `json:"category"` // "intl_tcp", "intl_http", "dns", "domestic"
+	Category  string  `json:"category"`
 	LatencyMs float64 `json:"latency_ms"`
 	Online    bool    `json:"online"`
 }
@@ -32,13 +33,29 @@ type radarResponse struct {
 	AvgLatencyMs  float64          `json:"avg_latency_ms"`
 	PacketLossPct float64          `json:"packet_loss_pct"`
 	JitterMs      float64          `json:"jitter_ms"`
-	Status        string           `json:"status"`    // "optimal", "degraded", "restricted"
-	IranMode      string           `json:"iran_mode"` // "GLOBAL_OPEN", "THROTTLED", "NATIONAL_INTRANET"
+	Status        string           `json:"status"`
+	IranMode      string           `json:"iran_mode"`
 	RxBytes       uint64           `json:"rx_bytes"`
 	TxBytes       uint64           `json:"tx_bytes"`
+	UploadKBps    float64          `json:"upload_kbps"`
+	DownloadKBps  float64          `json:"download_kbps"`
+	CPUPct        float64          `json:"cpu_pct"`
+	CPUCores      int              `json:"cpu_cores"`
+	RAMPct        float64          `json:"ram_pct"`
+	RAMUsedMB     float64          `json:"ram_used_mb"`
+	RAMTotalMB    float64          `json:"ram_total_mb"`
 	Targets       []radarTarget    `json:"targets"`
 	Protocols     []protocolStatus `json:"protocols"`
 }
+
+var (
+	telemetryMu   sync.Mutex
+	lastRxBytes   uint64
+	lastTxBytes   uint64
+	lastNetTime   time.Time
+	lastCPUTotal  uint64
+	lastCPUIdle   uint64
+)
 
 func probeTCP(addr string, timeout time.Duration) (float64, bool) {
 	start := time.Now()
@@ -59,7 +76,6 @@ func probeDNSUDP(addr string, timeout time.Duration) (float64, bool) {
 	}
 	defer conn.Close()
 	_ = conn.SetDeadline(time.Now().Add(timeout))
-	// Minimal DNS query for "." (root NS)
 	query := []byte{
 		0x12, 0x34, 0x01, 0x00, 0x00, 0x01, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02, 0x00, 0x01,
@@ -105,6 +121,93 @@ func readLinuxNetBytes() (rx uint64, tx uint64) {
 		}
 	}
 	return rx, tx
+}
+
+func readLinuxCPUPct() float64 {
+	data, err := os.ReadFile("/proc/stat")
+	if err != nil {
+		return 0
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "cpu ") {
+			fields := strings.Fields(line)
+			if len(fields) < 5 {
+				return 0
+			}
+			var total, idle uint64
+			for i := 1; i < len(fields); i++ {
+				v, _ := strconv.ParseUint(fields[i], 10, 64)
+				total += v
+				if i == 4 || i == 5 {
+					idle += v
+				}
+			}
+			telemetryMu.Lock()
+			defer telemetryMu.Unlock()
+			if lastCPUTotal == 0 || total <= lastCPUTotal {
+				lastCPUTotal = total
+				lastCPUIdle = idle
+				return 0
+			}
+			dTotal := float64(total - lastCPUTotal)
+			dIdle := float64(idle - lastCPUIdle)
+			lastCPUTotal = total
+			lastCPUIdle = idle
+			if dTotal <= 0 {
+				return 0
+			}
+			pct := (dTotal - dIdle) / dTotal * 100.0
+			if pct < 0 {
+				return 0
+			}
+			return pct
+		}
+	}
+	return 0
+}
+
+func readLinuxRAM() (usedMB, totalMB, pct float64) {
+	data, err := os.ReadFile("/proc/meminfo")
+	if err != nil {
+		return 0, 0, 0
+	}
+	var totalKB, availKB uint64
+	for _, line := range strings.Split(string(data), "\n") {
+		fields := strings.Fields(line)
+		if len(fields) < 2 {
+			continue
+		}
+		if fields[0] == "MemTotal:" {
+			totalKB, _ = strconv.ParseUint(fields[1], 10, 64)
+		} else if fields[0] == "MemAvailable:" {
+			availKB, _ = strconv.ParseUint(fields[1], 10, 64)
+		}
+	}
+	if totalKB == 0 {
+		return 0, 0, 0
+	}
+	usedKB := totalKB - availKB
+	totalMB = float64(totalKB) / 1024.0
+	usedMB = float64(usedKB) / 1024.0
+	pct = float64(usedKB) / float64(totalKB) * 100.0
+	return usedMB, totalMB, pct
+}
+
+func computeNetSpeed(rx, tx uint64) (upKBps, downKBps float64) {
+	telemetryMu.Lock()
+	defer telemetryMu.Unlock()
+	now := time.Now()
+	if !lastNetTime.IsZero() && rx >= lastRxBytes && tx >= lastTxBytes {
+		secs := now.Sub(lastNetTime).Seconds()
+		if secs > 0.2 {
+			downKBps = float64(rx-lastRxBytes) / 1024.0 / secs
+			upKBps = float64(tx-lastTxBytes) / 1024.0 / secs
+		}
+	}
+	lastRxBytes = rx
+	lastTxBytes = tx
+	lastNetTime = now
+	return upKBps, downKBps
 }
 
 func (s *Server) handleNetworkRadar(c *gin.Context) {
@@ -204,6 +307,9 @@ func (s *Server) handleNetworkRadar(c *gin.Context) {
 	}
 
 	rx, tx := readLinuxNetBytes()
+	upKBps, downKBps := computeNetSpeed(rx, tx)
+	cpuPct := readLinuxCPUPct()
+	ramUsed, ramTotal, ramPct := readLinuxRAM()
 
 	c.JSON(http.StatusOK, radarResponse{
 		Timestamp:     time.Now().Unix(),
@@ -214,6 +320,13 @@ func (s *Server) handleNetworkRadar(c *gin.Context) {
 		IranMode:      iranMode,
 		RxBytes:       rx,
 		TxBytes:       tx,
+		UploadKBps:    upKBps,
+		DownloadKBps:  downKBps,
+		CPUPct:        cpuPct,
+		CPUCores:      runtime.NumCPU(),
+		RAMPct:        ramPct,
+		RAMUsedMB:     ramUsed,
+		RAMTotalMB:    ramTotal,
 		Targets:       results,
 		Protocols:     protocols,
 	})

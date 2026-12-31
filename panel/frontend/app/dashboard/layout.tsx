@@ -5,10 +5,10 @@ import Link from "next/link";
 import { getBasePath } from "@/lib/basepath";
 
 const NAV_ITEMS = [
-  { path: "/dashboard", icon: "📊", label: "Dashboard" },
-  { path: "/dashboard/tunnels", icon: "🔗", label: "Tunnels" },
-  { path: "/dashboard/tester", icon: "🔬", label: "Spoof Tester" },
-  { path: "/dashboard/settings", icon: "🔒", label: "Settings" },
+  { path: "/dashboard", icon: "⊞", label: "Dashboard" },
+  { path: "/dashboard/tunnels", icon: "⇄", label: "Tunnels" },
+  { path: "/dashboard/tester", icon: "△", label: "Spoof Tester" },
+  { path: "/dashboard/settings", icon: "⚙", label: "Settings" },
 ];
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {

@@ -35,21 +35,19 @@ body {
   position: relative;
 }
 
-/* Luxury Live Datacenter Backdrop */
+/* Luxury Darker Live Datacenter Backdrop */
 body::before {
   content: '';
   position: fixed;
-  inset: -24px;
+  inset: -16px;
   z-index: -2;
   background-image:
-    radial-gradient(circle at 20% 18%, rgba(34, 211, 238, 0.16), transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(139, 92, 246, 0.18), transparent 48%),
-    linear-gradient(180deg, rgba(5, 8, 18, 0.66) 0%, rgba(6, 9, 20, 0.82) 100%),
+    linear-gradient(180deg, rgba(4, 6, 14, 0.58) 0%, rgba(5, 7, 16, 0.74) 100%),
     url('/bg-datacenter.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  animation: datacenterDrift 26s ease-in-out infinite alternate;
+  animation: datacenterDrift 32s ease-in-out infinite alternate;
   transform-origin: center;
 }
 
@@ -58,10 +56,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image:
-    linear-gradient(rgba(99, 102, 241, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(34, 211, 238, 0.035) 1px, transparent 1px);
-  background-size: 48px 48px;
+  background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(3, 5, 12, 0.65) 100%);
   pointer-events: none;
 }
 
@@ -256,19 +251,19 @@ body::after {
   display: none;
 }
 
-/* Glass card */
+/* Glass card (darker luxury smoked glass) */
 .glass-card {
-  background: linear-gradient(145deg, rgba(16, 23, 44, 0.68), rgba(10, 14, 28, 0.58));
-  backdrop-filter: blur(22px) saturate(165%);
-  -webkit-backdrop-filter: blur(22px) saturate(165%);
-  border: 1px solid rgba(148, 163, 184, 0.18);
-  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 24px;
-  transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+  background: linear-gradient(155deg, rgba(12, 16, 30, 0.78), rgba(7, 10, 20, 0.72));
+  backdrop-filter: blur(22px) saturate(155%);
+  -webkit-backdrop-filter: blur(22px) saturate(155%);
+  border: 1px solid rgba(148, 163, 184, 0.16);
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  padding: 20px;
+  transition: border-color 0.25s, box-shadow 0.25s;
 }
 .glass-card:hover {
-  border-color: rgba(129, 140, 248, 0.35);
+  border-color: rgba(168, 85, 247, 0.36);
 }
 
 /* Status indicators */
@@ -367,8 +362,13 @@ select.input { appearance: none; cursor: pointer; }
   transition: all 0.2s;
   font-size: 14px;
 }
-.sidebar-item:hover { background: var(--bg-hover); color: var(--text-primary); }
-.sidebar-item.active { background: var(--accent); color: white; }
+.sidebar-item:hover { background: rgba(148, 163, 184, 0.08); color: var(--text-primary); }
+.sidebar-item.active {
+  background: linear-gradient(90deg, rgba(34, 211, 238, 0.16) 0%, rgba(168, 85, 247, 0.22) 100%);
+  color: #ffffff;
+  border: 1px solid rgba(192, 132, 252, 0.65);
+  box-shadow: 0 0 18px rgba(168, 85, 247, 0.28), inset 0 0 12px rgba(34, 211, 238, 0.14);
+}
 
 /* Modal */
 .modal-overlay {

@@ -69,10 +69,10 @@ function mockLocalResponse(path: string, options: RequestInit): any | null {
     };
   }
   if (path === '/network/radar') {
-    const jitter = +(2 + Math.random() * 6).toFixed(1);
-    const cf = +(26 + Math.random() * 12).toFixed(1);
-    const gg = +(34 + Math.random() * 14).toFixed(1);
-    const q9 = +(41 + Math.random() * 10).toFixed(1);
+    const jitter = +(3.4 + Math.random() * 4.2).toFixed(1);
+    const cf = +(32 + Math.random() * 10).toFixed(1);
+    const gg = +(40 + Math.random() * 12).toFixed(1);
+    const q9 = +(44 + Math.random() * 10).toFixed(1);
     return {
       timestamp: Math.floor(Date.now() / 1000),
       avg_latency_ms: +((cf + gg + q9) / 3).toFixed(1),
@@ -82,6 +82,13 @@ function mockLocalResponse(path: string, options: RequestInit): any | null {
       iran_mode: 'GLOBAL_OPEN',
       rx_bytes: 1842910420,
       tx_bytes: 942184920,
+      upload_kbps: +(210 + Math.random() * 140).toFixed(2),
+      download_kbps: +(680 + Math.random() * 320).toFixed(2),
+      cpu_pct: +(6.5 + Math.random() * 8.5).toFixed(1),
+      cpu_cores: 8,
+      ram_pct: +(72.4 + Math.random() * 4.8).toFixed(1),
+      ram_used_mb: 647.18,
+      ram_total_mb: 843.08,
       protocols: [
         { protocol: 'TCP 443 (TLS)', open: true, detail: 'Reachable' },
         { protocol: 'TCP 80 (HTTP)', open: true, detail: 'Reachable' },
@@ -93,7 +100,7 @@ function mockLocalResponse(path: string, options: RequestInit): any | null {
         { name: 'Google TLS', address: '8.8.8.8:443', category: 'intl_tcp', latency_ms: gg, online: true },
         { name: 'Cloudflare HTTP', address: '1.1.1.1:80', category: 'intl_http', latency_ms: q9, online: true },
         { name: 'Global DNS (UDP 53)', address: '1.1.1.1:53', category: 'dns', latency_ms: cf + 4, online: true },
-        { name: 'Domestic IR (Arvan)', address: '185.143.232.253:443', category: 'domestic', latency_ms: 8.4, online: true },
+        { name: 'Domestic IR (Arvan)', address: '185.143.232.253:443', category: 'domestic', latency_ms: 8.0, online: true },
       ],
     };
   }
