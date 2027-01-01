@@ -35,20 +35,18 @@ body {
   position: relative;
 }
 
-/* Luxury Darker Live Datacenter Backdrop */
+/* Crystal-Clear 4K Datacenter Backdrop */
 body::before {
   content: '';
   position: fixed;
-  inset: -16px;
+  inset: 0;
   z-index: -2;
   background-image:
-    linear-gradient(180deg, rgba(4, 6, 14, 0.58) 0%, rgba(5, 7, 16, 0.74) 100%),
+    linear-gradient(180deg, rgba(4, 6, 14, 0.16) 0%, rgba(5, 7, 16, 0.28) 100%),
     url('/bg-datacenter.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
-  animation: datacenterDrift 32s ease-in-out infinite alternate;
-  transform-origin: center;
 }
 
 body::after {
@@ -56,7 +54,7 @@ body::after {
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: radial-gradient(circle at 50% 45%, transparent 35%, rgba(3, 5, 12, 0.65) 100%);
+  background: radial-gradient(circle at 50% 45%, transparent 52%, rgba(3, 5, 12, 0.26) 100%);
   pointer-events: none;
 }
 

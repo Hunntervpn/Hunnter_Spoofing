@@ -87,9 +87,9 @@ export default function LoginPage() {
         >
           <div
             style={{
-              background: "linear-gradient(160deg, rgba(11, 15, 29, 0.88) 0%, rgba(7, 10, 20, 0.92) 100%)",
-              backdropFilter: "blur(26px) saturate(160%)",
-              WebkitBackdropFilter: "blur(26px) saturate(160%)",
+              background: "linear-gradient(160deg, rgba(12, 17, 34, 0.52) 0%, rgba(8, 12, 24, 0.64) 100%)",
+              backdropFilter: "blur(14px) saturate(140%)",
+              WebkitBackdropFilter: "blur(14px) saturate(140%)",
               borderRadius: "20.5px",
               padding: "36px 36px 28px",
               position: "relative",
