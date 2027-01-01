@@ -284,8 +284,8 @@ export default function LoginPage() {
                   />
                   Remember session
                 </label>
-                <span style={{ color: "#d8b4fe", fontSize: 11.5 }}>
-                  Local preview: <b>admin / admin</b>
+                <span style={{ color: "#d8b4fe", fontSize: 11.5, opacity: 0.9 }}>
+                  AES-256-GCM • Secure Access
                 </span>
               </div>
 

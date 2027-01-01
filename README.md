@@ -43,8 +43,8 @@ Unlike traditional tunneling protocols that establish a stateful connection betw
 >
 > You can also use the much more accurate **spoof-tester** tool built into the core and panel. (It is highly recommended to use it before configuring your tunnel.)
 
-### How the Project Came to Be: The Origin of Spoof Tunnel
-The concept of a bidirectional spoofing tunnel emerged in response to the severe internet blackout in Iran following the bloody uprising on January 8 and 9, 2026 (18-19 Dey 1404). During this complete disconnection from the global internet, our primary objective was to reverse-engineer the exact scope and layer of the imposed restrictions.
+### How the Project Came to Be: The Origin of Hunnter Spoofing
+The concept of a bidirectional spoofing tunnel emerged in response to severe internet blackouts and strict Layer 3 whitelist filtering. Our primary objective was to analyze the exact layer of the imposed restrictions and build a resilient, high-throughput tunnel capable of maintaining connectivity under extreme network disruption.
 
 Upon investigating the BGP routes for Iranian IP prefixes, we observed a surprising detail: unlike the internet shutdown in Afghanistan where BGP routes simply disappeared, Iran's IP ranges were still actively being announced globally. This strongly indicated that the international physical infrastructure was still intact.
 
@@ -387,14 +387,6 @@ All config parameters can be provided either in a JSON file and run with `./spoo
 
 ## Support & Donation
 
-If you find this project useful and would like to support its continued development, you can make a cryptocurrency donation using the link below:
-
-<div align="center">
-  <a href="https://nowpayments.io/donation?api_key=FH429FA-35N4AGZ-MFMRQ3Q-2H4BF98" target="_blank" rel="noreferrer noopener">
-      <img src="https://nowpayments.io/images/embeds/donation-button-white.svg" width="200" alt="Crypto donation button by NOWPayments">
-  </a>
-</div>
-
 ---
 
-Developed and tested during the complete Iranian internet blackout following the bloody uprising on 18 and 19 Dey (January 8–9, 2026).
+Developed and tested for resilient high-speed connectivity under severe network restrictions by the **Hunnter Spoofing** team.
