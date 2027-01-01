@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 )
 
-var Version = "3.2.0"
+var Version = "1.0.3"
 
 func main() {
 	root := &cobra.Command{

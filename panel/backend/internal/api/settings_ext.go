@@ -16,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const CurrentPanelVersion = "v3.2.2"
+const CurrentPanelVersion = "v1.0.3"
 const GitHubRepo = "Hunntervpn/Hunnter_Spoofing"
 
 func getDataDir() string {

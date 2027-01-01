@@ -233,7 +233,7 @@ func main() {
 	}
 	fullURL := fmt.Sprintf("%s://0.0.0.0:%d/%s/", scheme, listenPort, webPath)
 	log.Printf("╔══════════════════════════════════════════════════╗")
-	log.Printf("║         Hunnter Spoofing Panel v3.2.2            ║")
+	log.Printf("║         Hunnter Spoofing Panel v1.0.3            ║")
 	log.Printf("║  %-48s║", fullURL)
 	log.Printf("╚══════════════════════════════════════════════════╝")
 

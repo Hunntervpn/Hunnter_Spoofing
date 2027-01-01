@@ -59,7 +59,7 @@ export default function LoginPage() {
             <b style={{ color: "#4ade80" }}>online</b>
           </span>
           <span style={{ opacity: 0.35 }}>|</span>
-          <span>System: <b>v3.2.2</b></span>
+          <span>System: <b>v1.0.3</b></span>
           <span style={{ opacity: 0.35 }}>|</span>
           <a
             href="https://github.com/Hunntervpn/Hunnter_Spoofing"
@@ -136,7 +136,7 @@ export default function LoginPage() {
                 HUNNTER SPOOFING
               </h1>
               <div style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.14em", fontWeight: 600, marginBottom: 4 }}>
-                v3.2.0 • SECURE ACCESS
+                v1.0.3 • SECURE ACCESS
               </div>
               <div style={{ fontSize: 11, color: "#cbd5e1", letterSpacing: "0.08em", marginBottom: 14 }}>
                 ENTERPRISE TUNNELING &amp; TELEMETRY GATEWAY
