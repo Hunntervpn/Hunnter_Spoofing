@@ -59,7 +59,7 @@ export default function LoginPage() {
             <b style={{ color: "#4ade80" }}>online</b>
           </span>
           <span style={{ opacity: 0.35 }}>|</span>
-          <span>System: <b>v3.2.0</b></span>
+          <span>System: <b>v3.2.1</b></span>
           <span style={{ opacity: 0.35 }}>|</span>
           <a
             href="https://github.com/Hunntervpn/Hunnter_Spoofing"
@@ -284,8 +284,8 @@ export default function LoginPage() {
                   />
                   Remember session
                 </label>
-                <span style={{ color: "#d8b4fe", fontSize: 11.5, opacity: 0.9 }}>
-                  AES-256-GCM • Secure Access
+                <span style={{ color: "#e879f9", fontSize: 12, fontWeight: 500, cursor: "pointer" }}>
+                  Forgot Key / Password?
                 </span>
               </div>
 
@@ -315,7 +315,7 @@ export default function LoginPage() {
             <div style={{ display: "flex", alignItems: "center", gap: 12, margin: "20px 0 14px" }}>
               <div style={{ flex: 1, height: 1, background: "rgba(148,163,184,0.18)" }} />
               <span style={{ fontSize: 10.5, letterSpacing: "0.1em", color: "#94a3b8", fontWeight: 600 }}>
-                CONNECT &amp; COMMUNITY
+                OR AUTHENTICATE WITH
               </span>
               <div style={{ flex: 1, height: 1, background: "rgba(148,163,184,0.18)" }} />
             </div>
