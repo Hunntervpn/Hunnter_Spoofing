@@ -642,27 +642,6 @@ export default function DashboardPage() {
           </table>
         </div>
       )}
-
-      {/* System Info */}
-      {sys && (
-        <div className="glass-card" style={{ padding: "16px 20px" }}>
-          <h2 style={{ fontSize: 15, fontWeight: 700, margin: "0 0 14px" }}>System Info</h2>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 14 }}>
-            {[
-              ["Hostname", sys.hostname],
-              ["OS / Arch", `${sys.os} / ${sys.arch}`],
-              ["CPUs", sys.cpus],
-              ["Goroutines", sys.goroutines],
-              ["Go Version", sys.go_version],
-            ].map(([label, value]) => (
-              <div key={String(label)} style={{ borderLeft: "3px solid var(--accent-cyan)", paddingLeft: 10 }}>
-                <div style={{ fontSize: 11, color: "var(--text-secondary)", marginBottom: 2 }}>{label}</div>
-                <div style={{ fontWeight: 600, fontSize: 13.5 }}>{String(value)}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
     </div>
   );
 }
