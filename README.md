@@ -1,15 +1,16 @@
-# Hunnter Spoofing v3.2.0
+# Hunnter Spoofing v1.0.5
 [Persian-فارسی](README-fa.md)
 
-**Hunnter Spoofing** is a high-performance Layer 3/Layer 4 raw-socket tunnel powered by Rust, Go, and XDP/eBPF — supporting both **Mutual Bidirectional IP Spoofing** and **Direct Non-Spoof Fallback** modes for resilient server-to-server links.
+**Hunnter Spoofing** is a high-performance Layer 3/Layer 4 raw-socket tunnel powered by Rust, Go, and XDP/eBPF with a modern **Glassmorphism Web Panel** — supporting both **Mutual Bidirectional IP Spoofing** and **Direct Non-Spoof Fallback** modes for resilient server-to-server links.
 
-## What's New in v3.2.0
+## What's New in v1.0.5
 
-- **New IP-Layer Protocols:** `gre` (47), `ipip` (4, minimal overhead), `esp` (50, IPsec mimic), `sctp` (132), and arbitrary `raw:<1..255>` alongside `tcp`, `udp`, `icmp`, and `icmpv6`.
-- **Obfuscation & Random Padding:** Lightweight per-packet nonce XOR stream (`--obfs-key`) and random payload padding (`--pad-min` / `--pad-max`) to break static packet-size signatures.
-- **Packet-Loss Resilience:** Configurable packet duplication (`--dup 1..3`) with automatic receiver-side deduplication and configurable `--mtu`.
-- **Zero-Alloc Rust Fast Path:** Stack-allocated fast paths for `icmp`, `icmpv6`, `udp`, and `proto` senders, randomized `IP ID`, RFC 768 UDP checksum + IP fragmentation, 8 MB socket buffers, and CIDR range loading in `--spoof-ip-file`.
-- **One-Click Bidirectional Tester & Interactive Menu:** `install.sh`, `hunnter-spoof` (`scripts/menu.sh`), and `scripts/check-spoof.sh` for 8-protocol testing and systemd service management.
+- **Modern Glass Web Panel (Port `2054`):** Default `admin` / `admin`, 4K datacenter glass UI, pin/hover sidebar, live status indicator, and 1-click online GitHub auto-update.
+- **8+ IP-Layer Protocols:** `gre` (47), `ipip` (4), `esp` (50, IPsec mimic), `sctp` (132), and arbitrary `raw:<1..255>` alongside `tcp`, `udp`, `icmp`, and `icmpv6`.
+- **Tunnel Tester & Embedded Network Radar:** Built-in 8-protocol tester with live diagnostic logs plus embedded **ArvanCloud Radar** and **Cloudflare Radar** tabs.
+- **Domain/HTTPS, Backup/Restore & Telegram Bot:** Configure domain + SSL certs, 1-click SQLite backup/restore, **Auto-Debug** diagnostics, and Telegram alerts right from the panel.
+- **Obfuscation, Padding & Packet-Loss Resilience:** Nonce XOR stream (`--obfs-key`), random payload padding (`--pad-min` / `--pad-max`), packet duplication (`--dup 1..3`), and zero-alloc Rust fast paths.
+- **One-Line Installer & 10-Option CLI Menu:** `install.sh` and `sudo hunnter-spoof` (`scripts/menu.sh`) synced directly with the panel database.
 
 ## One-Line Linux Install (No Token Required)
 ```bash
