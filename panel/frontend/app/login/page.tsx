@@ -59,7 +59,7 @@ export default function LoginPage() {
             <b style={{ color: "#4ade80" }}>online</b>
           </span>
           <span style={{ opacity: 0.35 }}>|</span>
-          <span>System: <b>v3.2.1</b></span>
+          <span>System: <b>v3.2.2</b></span>
           <span style={{ opacity: 0.35 }}>|</span>
           <a
             href="https://github.com/Hunntervpn/Hunnter_Spoofing"
@@ -72,30 +72,24 @@ export default function LoginPage() {
         </div>
       </div>
 
-      {/* Center Glowing Gradient-Border Glass Card */}
+      {/* Center Glowing Clear-Glass Card (no opaque backing behind glass) */}
       <div style={{ display: "flex", alignItems: "center", justifyContent: "center", flex: 1, padding: "20px 0" }}>
         <div
           style={{
             width: "100%",
             maxWidth: "460px",
-            padding: "1.5px",
+            background: "linear-gradient(160deg, rgba(10, 14, 28, 0.46) 0%, rgba(7, 10, 22, 0.58) 100%)",
+            backdropFilter: "blur(14px) saturate(140%)",
+            WebkitBackdropFilter: "blur(14px) saturate(140%)",
             borderRadius: "22px",
-            background: "linear-gradient(135deg, #d946ef 0%, #6366f1 48%, #22d3ee 100%)",
+            border: "1.5px solid rgba(192, 132, 252, 0.55)",
             boxShadow:
-              "0 0 42px rgba(217, 70, 239, 0.22), 0 0 48px rgba(34, 211, 238, 0.18), 0 28px 65px rgba(0, 0, 0, 0.78)",
+              "inset 0 0 0 1px rgba(34, 211, 238, 0.22), 0 0 38px rgba(217, 70, 239, 0.24), 0 0 46px rgba(34, 211, 238, 0.20), 0 28px 65px rgba(0, 0, 0, 0.72)",
+            padding: "36px 36px 28px",
+            position: "relative",
+            overflow: "hidden",
           }}
         >
-          <div
-            style={{
-              background: "linear-gradient(160deg, rgba(12, 17, 34, 0.52) 0%, rgba(8, 12, 24, 0.64) 100%)",
-              backdropFilter: "blur(14px) saturate(140%)",
-              WebkitBackdropFilter: "blur(14px) saturate(140%)",
-              borderRadius: "20.5px",
-              padding: "36px 36px 28px",
-              position: "relative",
-              overflow: "hidden",
-            }}
-          >
             {/* Subtle HUD Corner Brackets */}
             <div style={{ position: "absolute", top: 14, left: 14, width: 14, height: 14, borderTop: "1.5px solid rgba(217,70,239,0.55)", borderLeft: "1.5px solid rgba(217,70,239,0.55)", borderTopLeftRadius: 4 }} />
             <div style={{ position: "absolute", top: 14, right: 14, width: 14, height: 14, borderTop: "1.5px solid rgba(34,211,238,0.55)", borderRight: "1.5px solid rgba(34,211,238,0.55)", borderTopRightRadius: 4 }} />
@@ -372,10 +366,9 @@ export default function LoginPage() {
             </div>
 
             {/* Card Footer */}
-            <div style={{ textAlign: "center", marginTop: 22, fontSize: 10.5, color: "#64748b" }}>
+            <div style={{ textAlign: "center", marginTop: 22, fontSize: 10.5, color: "#94a3b8" }}>
               Protected by Rust Transport Engine • Session Encryption Active • Hunnter Spoofing © {new Date().getFullYear()}
             </div>
-          </div>
         </div>
       </div>
 

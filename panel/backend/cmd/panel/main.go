@@ -152,8 +152,8 @@ func main() {
 			return
 		}
 
-		// Allow /_next/static assets from root (Next.js hardcodes these paths)
-		if strings.HasPrefix(path, "/_next/") {
+		// Allow /_next/static and root public assets (wallpaper, favicon) from root
+		if strings.HasPrefix(path, "/_next/") || path == "/bg-datacenter.jpg" || path == "/favicon.ico" {
 			filePath := path[1:] // remove leading /
 			if serveFile(c, filePath) {
 				return
@@ -216,14 +216,35 @@ func main() {
 	}()
 
 	addr := fmt.Sprintf("0.0.0.0:%d", listenPort)
-	fullURL := fmt.Sprintf("http://0.0.0.0:%d/%s/", listenPort, webPath)
+	var certSetting, keySetting db.Setting
+	hasCert := database.Where("key = ?", "ssl_cert").First(&certSetting).Error == nil && certSetting.Value != ""
+	hasKey := database.Where("key = ?", "ssl_key").First(&keySetting).Error == nil && keySetting.Value != ""
+	useTLS := false
+	if hasCert && hasKey {
+		if _, err1 := os.Stat(certSetting.Value); err1 == nil {
+			if _, err2 := os.Stat(keySetting.Value); err2 == nil {
+				useTLS = true
+			}
+		}
+	}
+	scheme := "http"
+	if useTLS {
+		scheme = "https"
+	}
+	fullURL := fmt.Sprintf("%s://0.0.0.0:%d/%s/", scheme, listenPort, webPath)
 	log.Printf("╔══════════════════════════════════════════════════╗")
-	log.Printf("║         Hunnter Spoofing Panel v3.2.1            ║")
+	log.Printf("║         Hunnter Spoofing Panel v3.2.2            ║")
 	log.Printf("║  %-48s║", fullURL)
 	log.Printf("╚══════════════════════════════════════════════════╝")
 
-	if err := srv.Router().Run(addr); err != nil {
-		log.Fatalf("Server failed: %v", err)
+	if useTLS {
+		if err := srv.Router().RunTLS(addr, certSetting.Value, keySetting.Value); err != nil {
+			log.Fatalf("HTTPS server failed: %v", err)
+		}
+	} else {
+		if err := srv.Router().Run(addr); err != nil {
+			log.Fatalf("Server failed: %v", err)
+		}
 	}
 }
 

@@ -231,7 +231,26 @@ export const api = {
     return res.json();
   },
 
-  // Settings
+  // Settings, Domain/HTTPS, Backup/Restore & Online Updates
   changePassword: (oldPassword: string, newPassword: string) =>
     request('/settings/password', { method: 'PUT', body: JSON.stringify({ old_password: oldPassword, new_password: newPassword }) }),
+  getPanelSettings: () => request('/settings/panel'),
+  savePanelSettings: (data: { domain: string; ssl_cert: string; ssl_key: string; ssl_cert_pem?: string; ssl_key_pem?: string }) =>
+    request('/settings/panel', { method: 'PUT', body: JSON.stringify(data) }),
+  backupDownloadUrl: () => `${API_BASE}/settings/backup?token=${getToken()}`,
+  restoreBackup: async (file: File) => {
+    const formData = new FormData();
+    formData.append('file', file);
+    const token = getToken();
+    const res = await fetch(`${API_BASE}/settings/restore`, {
+      method: 'POST',
+      headers: token ? { 'Authorization': `Bearer ${token}` } : {},
+      body: formData,
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Restore failed');
+    return data;
+  },
+  checkUpdate: () => request('/settings/update/check'),
+  applyUpdate: () => request('/settings/update/apply', { method: 'POST' }),
 };

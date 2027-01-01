@@ -102,8 +102,14 @@ func (s *Server) setupRoutes() {
 			protected.GET("/tester/download", s.handleTesterDownload)
 			protected.POST("/tester/upload", s.handleTesterUpload)
 
-			// Settings
+			// Settings, Domain/HTTPS, Backup/Restore & Online Updates
 			protected.PUT("/settings/password", s.handleChangePassword)
+			protected.GET("/settings/panel", s.handleGetPanelSettings)
+			protected.PUT("/settings/panel", s.handleSavePanelSettings)
+			protected.GET("/settings/backup", s.handleBackupDB)
+			protected.POST("/settings/restore", s.handleRestoreDB)
+			protected.GET("/settings/update/check", s.handleCheckUpdate)
+			protected.POST("/settings/update/apply", s.handleApplyUpdate)
 		}
 	}
 }
