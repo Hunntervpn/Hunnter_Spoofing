@@ -148,9 +148,14 @@ export default function TesterPage() {
 
   return (
     <div>
-      <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8 }}>🔬 Spoof Tester</h1>
+      <h1 style={{ fontSize: 28, fontWeight: 700, marginBottom: 8, display: "flex", alignItems: "center", gap: 10 }}>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22d3ee" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4" /><line x1="12" y1="3" x2="12" y2="12" />
+        </svg>
+        Spoof Tester
+      </h1>
       <p style={{ color: "var(--text-secondary)", marginBottom: 24, fontSize: 14 }}>
-        Test which spoofed IPs can reach a destination. Run <strong>receiver</strong> on the remote server, then <strong>sender</strong> on the local side.
+        Test which spoofed IPs can reach a destination. Run <strong>Receiver</strong> on the remote server, then <strong>Sender</strong> on the local side.
       </p>
 
       {/* Tab Selector */}
@@ -160,18 +165,36 @@ export default function TesterPage() {
             key={t}
             onClick={() => { setTab(t); setError(""); }}
             style={{
-              padding: "10px 28px",
-              background: tab === t ? "var(--accent)" : "var(--bg-card)",
+              padding: "11px 28px",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: 8,
+              background: tab === t ? "linear-gradient(90deg,#6366f1,#22d3ee)" : "var(--bg-card)",
               color: tab === t ? "white" : "var(--text-secondary)",
-              border: `1px solid ${tab === t ? "var(--accent)" : "var(--border)"}`,
-              borderRadius: t === "receiver" ? "8px 0 0 8px" : "0 8px 8px 0",
+              border: `1px solid ${tab === t ? "rgba(34,211,238,0.6)" : "var(--border)"}`,
+              borderRadius: t === "receiver" ? "10px 0 0 10px" : "0 10px 10px 0",
               cursor: "pointer",
               fontWeight: 600,
               fontSize: 14,
               transition: "all 0.2s",
             }}
           >
-            {t === "receiver" ? "📡 Receiver" : "📤 Sender"}
+            {t === "receiver" ? (
+              <>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9" /><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5" /><circle cx="12" cy="12" r="2" />
+                  <path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5" /><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19" />
+                </svg>
+                Receiver
+              </>
+            ) : (
+              <>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                  <line x1="22" y1="2" x2="11" y2="13" /><polygon points="22 2 15 22 11 13 2 9 22 2" />
+                </svg>
+                Sender
+              </>
+            )}
           </button>
         ))}
       </div>

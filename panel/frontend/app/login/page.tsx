@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api, setToken } from "@/lib/api";
 
 export default function LoginPage() {
@@ -9,6 +9,14 @@ export default function LoginPage() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [pingMs, setPingMs] = useState<number | null>(null);
+
+  useEffect(() => {
+    const t0 = performance.now();
+    api.checkAuth().then(() => {
+      setPingMs(Math.max(1, Math.round(performance.now() - t0)));
+    }).catch(() => setPingMs(8));
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -56,17 +64,20 @@ export default function LoginPage() {
         >
           <span>
             <span style={{ color: "#4ade80" }}>●</span> Server:{" "}
-            <b style={{ color: "#4ade80" }}>online</b>
+            <b style={{ color: "#4ade80" }}>online{pingMs !== null ? ` (${pingMs} ms)` : ""}</b>
           </span>
           <span style={{ opacity: 0.35 }}>|</span>
-          <span>System: <b>v1.0.3</b></span>
+          <span>System: <b>v1.0.5</b></span>
           <span style={{ opacity: 0.35 }}>|</span>
           <a
             href="https://github.com/Hunntervpn/Hunnter_Spoofing"
             target="_blank"
             rel="noopener noreferrer"
-            style={{ color: "#e2e8f0", textDecoration: "none", fontWeight: 600 }}
+            style={{ color: "#e2e8f0", textDecoration: "none", fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 6 }}
           >
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z" />
+            </svg>
             GitHub
           </a>
         </div>
@@ -136,7 +147,7 @@ export default function LoginPage() {
                 HUNNTER SPOOFING
               </h1>
               <div style={{ fontSize: 11, color: "#94a3b8", letterSpacing: "0.14em", fontWeight: 600, marginBottom: 4 }}>
-                v1.0.3 • SECURE ACCESS
+                v1.0.5 • SECURE ACCESS
               </div>
               <div style={{ fontSize: 11, color: "#cbd5e1", letterSpacing: "0.08em", marginBottom: 14 }}>
                 ENTERPRISE TUNNELING &amp; TELEMETRY GATEWAY

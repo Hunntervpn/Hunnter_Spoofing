@@ -253,4 +253,8 @@ export const api = {
   },
   checkUpdate: () => request('/settings/update/check'),
   applyUpdate: () => request('/settings/update/apply', { method: 'POST' }),
+  getTelegramSettings: () => request('/settings/telegram'),
+  saveTelegramSettings: (data: { bot_token: string; chat_id: string; channel?: string; alerts_enabled: boolean }) =>
+    request('/settings/telegram', { method: 'PUT', body: JSON.stringify(data) }),
+  testTelegramAlert: () => request('/settings/telegram/test', { method: 'POST' }),
 };

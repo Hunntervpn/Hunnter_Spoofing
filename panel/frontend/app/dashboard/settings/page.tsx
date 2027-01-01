@@ -14,7 +14,7 @@ export default function SettingsPage() {
   const [sslKey, setSslKey] = useState("");
   const [sslCertPem, setSslCertPem] = useState("");
   const [sslKeyPem, setSslKeyPem] = useState("");
-  const [version, setVersion] = useState("v1.0.3");
+  const [version, setVersion] = useState("v1.0.5");
 
   // Online Update
   const [updateInfo, setUpdateInfo] = useState<any>(null);

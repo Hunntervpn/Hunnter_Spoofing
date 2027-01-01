@@ -102,7 +102,7 @@ func (s *Server) setupRoutes() {
 			protected.GET("/tester/download", s.handleTesterDownload)
 			protected.POST("/tester/upload", s.handleTesterUpload)
 
-			// Settings, Domain/HTTPS, Backup/Restore & Online Updates
+			// Settings, Domain/HTTPS, Backup/Restore, Telegram Bot & Online Updates
 			protected.PUT("/settings/password", s.handleChangePassword)
 			protected.GET("/settings/panel", s.handleGetPanelSettings)
 			protected.PUT("/settings/panel", s.handleSavePanelSettings)
@@ -110,6 +110,9 @@ func (s *Server) setupRoutes() {
 			protected.POST("/settings/restore", s.handleRestoreDB)
 			protected.GET("/settings/update/check", s.handleCheckUpdate)
 			protected.POST("/settings/update/apply", s.handleApplyUpdate)
+			protected.GET("/settings/telegram", s.handleGetTelegram)
+			protected.PUT("/settings/telegram", s.handleSaveTelegram)
+			protected.POST("/settings/telegram/test", s.handleTestTelegram)
 		}
 	}
 }

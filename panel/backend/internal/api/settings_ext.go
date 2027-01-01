@@ -16,7 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-const CurrentPanelVersion = "v1.0.3"
+const CurrentPanelVersion = "v1.0.5"
 const GitHubRepo = "Hunntervpn/Hunnter_Spoofing"
 
 func getDataDir() string {
@@ -232,4 +232,57 @@ func (s *Server) handleApplyUpdate(c *gin.Context) {
 		time.Sleep(1 * time.Second)
 		_ = exec.Command("systemctl", "restart", "hunnter-spoof-panel").Run()
 	}()
+}
+
+func (s *Server) handleGetTelegram(c *gin.Context) {
+	c.JSON(http.StatusOK, gin.H{
+		"bot_token":      s.getSetting("tg_bot_token"),
+		"chat_id":        s.getSetting("tg_chat_id"),
+		"channel":        s.getSetting("tg_channel"),
+		"alerts_enabled": s.getSetting("tg_alerts_enabled") == "true",
+	})
+}
+
+func (s *Server) handleSaveTelegram(c *gin.Context) {
+	var req struct {
+		BotToken      string `json:"bot_token"`
+		ChatID        string `json:"chat_id"`
+		Channel       string `json:"channel"`
+		AlertsEnabled bool   `json:"alerts_enabled"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid payload"})
+		return
+	}
+	s.setSetting("tg_bot_token", strings.TrimSpace(req.BotToken))
+	s.setSetting("tg_chat_id", strings.TrimSpace(req.ChatID))
+	s.setSetting("tg_channel", strings.TrimSpace(req.Channel))
+	if req.AlertsEnabled {
+		s.setSetting("tg_alerts_enabled", "true")
+	} else {
+		s.setSetting("tg_alerts_enabled", "false")
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Telegram Bot settings saved!"})
+}
+
+func (s *Server) handleTestTelegram(c *gin.Context) {
+	token := s.getSetting("tg_bot_token")
+	chatID := s.getSetting("tg_chat_id")
+	if token == "" || chatID == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Save Bot Token and Chat ID first"})
+		return
+	}
+	payload := fmt.Sprintf(`{"chat_id":"%s","text":"🛡️ Hunnter Spoofing %s\n✅ Telegram alerts connected successfully!"}`, chatID, CurrentPanelVersion)
+	client := &http.Client{Timeout: 8 * time.Second}
+	resp, err := client.Post(fmt.Sprintf("https://api.telegram.org/bot%s/sendMessage", token), "application/json", strings.NewReader(payload))
+	if err != nil {
+		c.JSON(http.StatusBadGateway, gin.H{"error": "Telegram API unreachable: " + err.Error()})
+		return
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != 200 {
+		c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Telegram API returned HTTP %d (check token/chat_id)", resp.StatusCode)})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Test alert sent to Telegram!"})
 }

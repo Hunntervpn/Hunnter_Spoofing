@@ -165,30 +165,41 @@ export default function TunnelsPage() {
             </div>
 
             {/* Right */}
-            <div className="instance-actions">
+            <div className="instance-actions" style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
               {inst.status !== "running" ? (
-                <button className="btn btn-success" style={{ padding: "6px 14px", fontSize: 13 }}
+                <button className="btn btn-success" style={{ padding: "7px 14px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}
                   onClick={() => handleAction(inst.id, "start")} disabled={actionLoading === inst.id}>
-                  ▶ Start
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4" /></svg>
+                  Start
                 </button>
               ) : (
                 <>
-                  <button className="btn btn-danger" style={{ padding: "6px 14px", fontSize: 13 }}
+                  <button className="btn btn-danger" style={{ padding: "7px 14px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6 }}
                     onClick={() => handleAction(inst.id, "stop")} disabled={actionLoading === inst.id}>
-                    ⏹ Stop
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="14" height="14" rx="2" /></svg>
+                    Stop
                   </button>
-                  <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13 }}
+                  <button className="btn btn-ghost" style={{ padding: "7px 13px", fontSize: 13, display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid rgba(34,211,238,0.35)", color: "#22d3ee" }}
                     onClick={() => handleAction(inst.id, "restart")} disabled={actionLoading === inst.id}>
-                    🔄
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+                      <polyline points="23 4 23 10 17 10" /><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10" />
+                    </svg>
+                    Restart
                   </button>
                 </>
               )}
-              <Link href={`${basePath}/dashboard/tunnels/edit?id=${inst.id}`} className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13, textDecoration: "none" }}>
-                ⚙️ Config
+              <Link href={`${basePath}/dashboard/tunnels/edit?id=${inst.id}`} className="btn btn-ghost" style={{ padding: "7px 14px", fontSize: 13, textDecoration: "none", display: "inline-flex", alignItems: "center", gap: 6, border: "1px solid rgba(148,163,184,0.28)" }}>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <circle cx="12" cy="12" r="3" /><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+                Config
               </Link>
-              <button className="btn btn-ghost" style={{ padding: "6px 14px", fontSize: 13, color: "var(--danger)" }}
+              <button className="btn btn-ghost" style={{ padding: "7px 13px", fontSize: 13, color: "#f87171", border: "1px solid rgba(239,68,68,0.35)", background: "rgba(239,68,68,0.1)", display: "inline-flex", alignItems: "center", gap: 6 }}
                 onClick={() => handleDelete(inst.id, inst.name)}>
-                🗑
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <polyline points="3 6 5 6 21 6" /><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" /><path d="M10 11v6" /><path d="M14 11v6" /><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                </svg>
+                Delete
               </button>
             </div>
           </div>
